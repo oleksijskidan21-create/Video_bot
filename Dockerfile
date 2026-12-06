@@ -1,8 +1,8 @@
 FROM python:3.12-slim
 
-# ffmpeg потрібен для склеювання відео і звуку
+# Встановлюємо ffmpeg та nodejs для повноцінної роботи yt-dlp з усіма сайтами
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg \
+    && apt-get install -y --no-install-recommends ffmpeg nodejs \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
