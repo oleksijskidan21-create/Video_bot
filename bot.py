@@ -17,6 +17,8 @@ def download_video(url: str) -> str:
     ydl_opts = {
         'format': 'best[filesize<50M]/best',
         'outtmpl': 'downloads/%(id)s.%(ext)s',
+        # Якщо у вас є файл cookies.txt у корені проєкту для обходу обмежень:
+        'cookiefile': 'cookies.txt' if os.path.exists('cookies.txt') else None,
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=True)
@@ -24,9 +26,8 @@ def download_video(url: str) -> str:
         return filename
 
 @dp.message(Command("start"))
-class StartHandler:
-    async def __call__(self, message: types.Message):
-        await message.answer("Привіт! Надішли мені посилання на відео (YouTube, TikTok, Instagram тощо), і я завантажу його для тебе.")
+async def start_handler(message: types.Message):
+    await message.answer("Привіт! Надішли мені посилання на відео з будь-якого сайту, і я завантажу його для тебе.")
 
 @dp.message()
 async def handle_url(message: types.Message):
@@ -43,14 +44,13 @@ async def handle_url(message: types.Message):
         
         await message.answer_video(types.FSInputFile(filename))
         
-        # Видаляємо файл після відправки
         if os.path.exists(filename):
             os.remove(filename)
             
         await bot.delete_message(chat_id=message.chat.id, message_id=msg.message_id)
     except Exception as e:
         logging.error(f"Помилка завантаження: {e}")
-        await message.answer(f"❌ Не вдалося завантажити відео. Перевірте посилання або спробуйте інше.")
+        await message.answer("❌ Не вдалося скачати: відео закрите, видалене або сайт блокує завантаження.")
 
 async def main():
     await dp.start_polling(bot)
