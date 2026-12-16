@@ -6,6 +6,7 @@ import logging
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 from aiogram.client.session.aiohttp import AiohttpSession
+from aiogram.client.telegram import TelegramAPIServer
 import yt_dlp
 from dotenv import load_dotenv
 
@@ -22,7 +23,16 @@ logging.basicConfig(
 )
 
 # Збільшуємо HTTP timeout Telegram до 180 секунд
-session = AiohttpSession(timeout=180)
+api = TelegramAPIServer.from_base(
+    "http://videobot.railway.internal:8081",
+    is_local=True
+)
+
+session = AiohttpSession(
+    api=api,
+    timeout=180
+)
+
 bot = Bot(token=TOKEN, session=session)
 dp = Dispatcher()
 
